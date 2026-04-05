@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التمثيل الغذائي للنبات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700;900&family=DM+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b1a11; --card:rgba(255,255,255,.045); --border:rgba(82,183,136,.22);
+  --green:#52b788; --gl:#74c69d; --gold:#f4d03f; --blue:#48cae4;
+  --orange:#f77f00; --red:#e63946; --gray:#a8b2b0;
+  --font:'Tajawal',sans-serif;
+}
+[dir="ltr"] { --font:'DM Sans',sans-serif; }
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);font-family:var(--font);color:#e8f5e9;overflow-x:hidden;min-height:100vh;}
+
+/* PARTICLES */
+#pts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.pt{position:absolute;border-radius:50%;opacity:0;animation:rise linear infinite;}
+@keyframes rise{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:.5}90%{opacity:.2}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+
+.page{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 16px 60px;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 0;max-width:980px;margin:0 auto;}
+.lang-btn{
+  background:rgba(82,183,136,.12);border:1px solid var(--border);
+  border-radius:50px;padding:7px 18px;font-family:var(--font);
+  font-size:.82rem;font-weight:700;color:var(--gl);cursor:pointer;
+  transition:all .3s;display:flex;align-items:center;gap:6px;
+}
+.lang-btn:hover{background:rgba(82,183,136,.22);}
+.topbar-title{font-size:.78rem;color:rgba(232,245,233,.3);letter-spacing:2px;}
+
+/* HERO */
+.hero{text-align:center;padding:36px 20px 26px;}
+.badge{display:inline-block;background:rgba(82,183,136,.1);border:1px solid var(--border);border-radius:50px;padding:5px 20px;font-size:.76rem;color:var(--gl);letter-spacing:2px;margin-bottom:14px;}
+.hero h1{font-size:clamp(1.75rem,5vw,3.2rem);font-weight:900;background:linear-gradient(135deg,#74c69d,#f4d03f,#48cae4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fd .8s ease both;}
+.hero p{color:rgba(232,245,233,.48);font-size:.96rem;margin-top:8px;animation:fd .8s .2s ease both;}
+@keyframes fd{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+
+/* IMAGE */
+.img-wrap{border-radius:18px;overflow:hidden;border:1px solid var(--border);margin-bottom:22px;background:#0d2018;box-shadow:0 8px 40px rgba(0,0,0,.5);position:relative;cursor:zoom-in;}
+.img-wrap img{width:100%;display:block;max-height:340px;object-fit:cover;transition:transform .4s ease;}
+.img-wrap:hover img{transform:scale(1.02);}
+.img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,var(--bg));pointer-events:none;}
+.img-lbl{position:absolute;top:12px;right:12px;background:rgba(11,26,17,.85);border:1px solid var(--border);border-radius:8px;padding:4px 13px;font-size:.76rem;color:var(--gl);backdrop-filter:blur(8px);}
+.img-zoom-hint{position:absolute;bottom:14px;left:14px;background:rgba(0,0,0,.55);border-radius:6px;padding:4px 10px;font-size:.72rem;color:rgba(232,245,233,.55);backdrop-filter:blur(6px);}
+.img-dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;}
+.idot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18);transition:all .4s;}
+.idot.on{background:var(--gl);width:20px;border-radius:4px;}
+.no-img{display:none;min-height:100px;align-items:center;justify-content:center;color:rgba(232,245,233,.3);font-size:.88rem;padding:20px;text-align:center;flex-direction:column;gap:8px;}
+
+/* STAGE NAV */
+.snav{display:flex;gap:7px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.snav::-webkit-scrollbar{display:none;}
+.sbtn{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:50px;border:1px solid var(--border);background:var(--card);color:rgba(232,245,233,.4);font-family:var(--font);font-size:.82rem;cursor:pointer;transition:all .3s;white-space:nowrap;}
+.sbtn:hover{color:#e8f5e9;border-color:rgba(82,183,136,.4);}
+.sbtn.on{background:linear-gradient(135deg,rgba(45,106,79,.45),rgba(82,183,136,.18));border-color:var(--green);color:#e8f5e9;box-shadow:0 0 16px rgba(82,183,136,.2);}
+.snum{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;transition:background .3s;flex-shrink:0;}
+.sbtn.on .snum{background:var(--green);color:#0b1a11;}
+
+/* MAIN CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;overflow:hidden;margin-bottom:22px;}
+
+/* ANIMATION STAGE */
+.astage{display:none;background:linear-gradient(160deg,#0b1a11,#102118);position:relative;overflow:hidden;}
+.astage.on{display:block;}
+.astage svg{width:100%;height:auto;display:block;}
+
+/* INFO PANEL (rich, no tabs) */
+.info{padding:26px 26px 10px;display:none;animation:fd .4s ease both;}
+.info.on{display:block;}
+
+.info-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px;}
+.tico{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+.ititle{font-size:1.25rem;font-weight:900;color:#e8f5e9;}
+.isub{font-size:.76rem;color:rgba(232,245,233,.38);margin-top:2px;letter-spacing:1px;}
+
+.info-body{font-size:.95rem;line-height:1.95;color:rgba(232,245,233,.78);margin-bottom:18px;}
+.info-body b{color:var(--gl);}
+.info-body .step{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;}
+.info-body .step-num{width:24px;height:24px;border-radius:50%;background:rgba(82,183,136,.2);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--gl);flex-shrink:0;margin-top:2px;}
+
+.eq{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px 20px;text-align:center;direction:ltr;font-size:.97rem;line-height:2.2;margin-bottom:16px;}
+.eq .t{padding:2px 8px;border-radius:6px;font-weight:700;display:inline-block;margin:2px;}
+.tg{background:rgba(82,183,136,.18);color:#74c69d}
+.tb{background:rgba(72,202,228,.18);color:#48cae4}
+.ty{background:rgba(244,208,63,.18);color:#f4d03f}
+.to{background:rgba(247,127,0,.18);color:#f77f00}
+.tr{background:rgba(230,57,70,.18);color:#e63946}
+.tc{background:rgba(168,178,176,.18);color:#a8b2b0}
+
+.full-eq{background:linear-gradient(135deg,rgba(45,106,79,.12),rgba(72,202,228,.06));border:1px solid rgba(82,183,136,.2);border-radius:12px;padding:18px 22px;text-align:center;direction:ltr;font-size:clamp(.88rem,2.2vw,1.1rem);line-height:2.6;margin-bottom:16px;}
+
+.itags{display:flex;gap:7px;flex-wrap:wrap;padding-bottom:22px;}
+.itag{padding:5px 13px;border-radius:20px;font-size:.76rem;font-weight:700;border:1px solid;opacity:.82;}
+
+/* NAV */
+.nav{display:flex;gap:10px;padding:14px 22px 22px;}
+.btn{flex:1;max-width:200px;padding:12px 20px;border-radius:50px;font-family:var(--font);font-size:.92rem;font-weight:700;cursor:pointer;border:none;transition:all .3s;}
+.btn-n{background:linear-gradient(135deg,#2d6a4f,#52b788);color:#fff;box-shadow:0 5px 18px rgba(82,183,136,.3);}
+.btn-n:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(82,183,136,.42);}
+.btn-p{background:rgba(255,255,255,.07);color:rgba(232,245,233,.58);border:1px solid var(--border);}
+.btn-p:hover{background:rgba(255,255,255,.13);color:#e8f5e9;}
+.btn-p:disabled{opacity:.25;cursor:not-allowed;}
+
+/* VIDEO SECTION */
+.vid-section{background:var(--card);border:1px solid var(--border);border-radius:22px;overflow:hidden;margin-bottom:22px;}
+.vid-hd{padding:24px 24px 16px;}
+.vid-hd h2{font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,#74c69d,#f4d03f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.vid-hd p{color:rgba(232,245,233,.45);font-size:.87rem;}
+.vid-wrap{margin:0 18px 18px;border-radius:14px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.07);position:relative;}
+.vid-wrap video{width:100%;display:block;max-height:440px;object-fit:contain;}
+.vid-ph{min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:rgba(232,245,233,.3);padding:20px;text-align:center;}
+.vid-ph .icon{font-size:2.8rem;opacity:.45;}
+.vid-ph p{font-size:.86rem;line-height:1.8;}
+.vid-ph code{color:var(--gl);background:rgba(82,183,136,.1);padding:2px 9px;border-radius:5px;font-size:.83rem;}
+
+/* Custom video controls */
+.vid-controls{display:none;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.vid-controls.hidden{display:none!important;}
+.vc-btn{background:none;border:none;color:#e8f5e9;cursor:pointer;font-size:1.1rem;padding:4px 8px;border-radius:6px;transition:background .2s;line-height:1;}
+.vc-btn:hover{background:rgba(255,255,255,.15);}
+.vc-progress{flex:1;min-width:80px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;cursor:pointer;position:relative;}
+.vc-played{height:100%;background:var(--green);border-radius:2px;width:0%;transition:width .1s;}
+.vc-time{font-size:.72rem;color:rgba(232,245,233,.6);white-space:nowrap;}
+.vc-vol{width:60px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;cursor:pointer;}
+
+/* FULLSCREEN OVERLAY */
+.fs-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1000;align-items:center;justify-content:center;flex-direction:column;}
+.fs-overlay.on{display:flex;}
+.fs-overlay img,.fs-overlay video{max-width:96vw;max-height:88vh;border-radius:10px;object-fit:contain;}
+.fs-close{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.fs-close:hover{background:rgba(255,255,255,.25);}
+
+/* DONE BANNER */
+.done-banner{display:none;background:linear-gradient(135deg,rgba(82,183,136,.12),rgba(244,208,63,.08));border:1px solid rgba(82,183,136,.26);border-radius:16px;padding:20px 24px;text-align:center;margin-bottom:20px;animation:fd .5s ease both;}
+.done-banner h3{font-size:1.05rem;color:var(--gl);margin-bottom:5px;}
+.done-banner p{color:rgba(232,245,233,.5);font-size:.86rem;}
+
+/* FOOTER */
+.footer{text-align:center;padding:24px 0 8px;color:rgba(232,245,233,.28);font-size:.8rem;}
+.footer span{color:var(--gl);font-weight:700;}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .info{padding:18px 16px 8px;}
+  .nav{padding:12px 16px 18px;}
+  .vid-hd{padding:18px 16px 12px;}
+  .vid-wrap{margin:0 12px 14px;}
+  .topbar{padding:14px 12px 0;}
+  .ititle{font-size:1.1rem;}
+  .info-body{font-size:.9rem;}
+}
+
+/* ── ANIMATIONS ── */
+@keyframes sun-p{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes ray{0%{stroke-dashoffset:400;opacity:0}20%{opacity:1}100%{stroke-dashoffset:0;opacity:.9}}
+@keyframes leaf-glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3) drop-shadow(0 0 12px #52b788)}}
+@keyframes absorb{0%,100%{opacity:0}40%,60%{opacity:.38}}
+@keyframes w-split{0%{opacity:0}20%{opacity:1}60%{transform:translateY(-18px);opacity:.8}100%{transform:translateY(-36px);opacity:0}}
+@keyframes thyla{0%,100%{fill:#2E7D32}50%{fill:#66BB6A}}
+@keyframes cyc{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes mito-b{0%,100%{filter:none}50%{filter:drop-shadow(0 0 14px #FF7043)}}
+@keyframes atp-p{0%,100%{transform:scale(1)}45%{transform:scale(1.28)}}
+@keyframes gp{0%,100%{opacity:.6}50%{opacity:1;filter:brightness(1.3)}}
+@keyframes co2d{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(-55px,-75px);opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="pts"></div>
+
+<!-- FULLSCREEN OVERLAY -->
+<div class="fs-overlay" id="fs-overlay">
+  <button class="fs-close" onclick="closeFS()">✕</button>
+  <img id="fs-img" src="" alt="" style="display:none">
+  <video id="fs-vid" controls style="display:none"></video>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-title" id="topbar-txt">🌿 علم الأحياء</div>
+  <button class="lang-btn" onclick="toggleLang()" id="lang-btn">🌐 English</button>
+</div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge" id="badge-txt">🌿 علم الأحياء · التمثيل الضوئي</div>
+    <h1 id="hero-title">التمثيل الغذائي للنبات</h1>
+    <p id="hero-sub">خمس مراحل كاملة — أنيميشن حي + شرح تفصيلي لكل خطوة</p>
+  </div>
+
+  <!-- FIXED IMAGE -->
+  <div class="img-wrap" onclick="openFSimg()" title="اضغط للتكبير">
+    <img src="img.png" alt="التمثيل الغذائي" id="main-img"
+      onerror="this.style.display='none';document.getElementById('noimg').style.display='flex'">
+    <div id="noimg" class="no-img">
+      <span>🖼️</span>
+      <p>ضع الصورة باسم<br><code style="color:var(--gl);background:rgba(82,183,136,.1);padding:2px 8px;border-radius:4px">photosynthesis-img.png</code><br>في نفس مجلد الملف</p>
+    </div>
+    <div class="img-overlay"></div>
+    <div class="img-lbl" id="img-lbl-txt">المخطط العلمي الكامل</div>
+    <div class="img-zoom-hint" id="zoom-hint">🔍 اضغط للتكبير</div>
+    <div class="img-dots">
+      <div class="idot on" id="id0"></div><div class="idot" id="id1"></div>
+      <div class="idot" id="id2"></div><div class="idot" id="id3"></div><div class="idot" id="id4"></div>
+    </div>
+  </div>
+
+  <!-- STAGE NAV -->
+  <div class="snav" id="snav">
+    <div class="sbtn on" id="sb0" onclick="goStage(0)"><div class="snum">١</div><span class="sn-txt">امتصاص الضوء</span></div>
+    <div class="sbtn"    id="sb1" onclick="goStage(1)"><div class="snum">٢</div><span class="sn-txt">التفاعلات الضوئية</span></div>
+    <div class="sbtn"    id="sb2" onclick="goStage(2)"><div class="snum">٣</div><span class="sn-txt">دورة كالفن</span></div>
+    <div class="sbtn"    id="sb3" onclick="goStage(3)"><div class="snum">٤</div><span class="sn-txt">نقل السكر</span></div>
+    <div class="sbtn"    id="sb4" onclick="goStage(4)"><div class="snum">٥</div><span class="sn-txt">التنفس الخلوي</span></div>
+  </div>
+
+  <!-- DONE BANNER -->
+  <div class="done-banner" id="done-banner">
+    <h3 id="done-h">🎉 أتقنت التمثيل الغذائي كله!</h3>
+    <p id="done-p">شاهد الفيديو الشامل أدناه لمراجعة العملية كاملة</p>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div class="card">
+
+    <!-- ══ STAGE 0: Light Absorption ══ -->
+    <div class="astage on" id="st0">
+      <svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="sG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFF176"/><stop offset="60%" stop-color="#FFD600"/><stop offset="100%" stop-color="#FF8F00" stop-opacity="0"/></radialGradient>
+          <linearGradient id="lG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#388E3C"/><stop offset="100%" stop-color="#1B5E20"/></linearGradient>
+          <filter id="gl0"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="800" height="280" fill="#071a10"/>
+        <circle cx="88" cy="82" r="60" fill="url(#sG)" opacity=".5" style="animation:sun-p 3s ease-in-out infinite"/>
+        <circle cx="88" cy="82" r="38" fill="#FFD600" filter="url(#gl0)" style="animation:sun-p 3s ease-in-out infinite"/>
+        <g stroke="#FFD600" stroke-width="2.5" stroke-linecap="round" opacity=".72">
+          <line x1="88" y1="28" x2="88" y2="14"/><line x1="88" y1="136" x2="88" y2="150"/>
+          <line x1="34" y1="82" x2="20" y2="82"/><line x1="142" y1="82" x2="156" y2="82"/>
+          <line x1="48" y1="42" x2="38" y2="32"/><line x1="128" y1="122" x2="138" y2="132"/>
+          <line x1="48" y1="122" x2="38" y2="132"/><line x1="128" y1="42" x2="138" y2="32"/>
+        </g>
+        <line x1="144" y1="98" x2="385" y2="178" stroke="#FFD600" stroke-width="3" stroke-dasharray="400" stroke-dashoffset="400" style="animation:ray 2.2s ease-out infinite" filter="url(#gl0)" opacity=".9"/>
+        <line x1="132" y1="116" x2="360" y2="208" stroke="#f4d03f" stroke-width="1.8" stroke-dasharray="400" stroke-dashoffset="400" style="animation:ray 2.2s .35s ease-out infinite" opacity=".5"/>
+        <text x="215" y="145" fill="#f4d03f" font-size="11" font-family="Tajawal" opacity=".88">ضوء الشمس ☀️</text>
+        <ellipse cx="475" cy="192" rx="162" ry="96" fill="url(#lG)" transform="rotate(-12,475,192)" style="animation:leaf-glow 3s ease-in-out infinite"/>
+        <g stroke="#1B5E20" stroke-width="1.8" opacity=".55" transform="rotate(-12,475,192)">
+          <line x1="475" y1="118" x2="475" y2="266"/><line x1="475" y1="158" x2="525" y2="146"/>
+          <line x1="475" y1="183" x2="530" y2="181"/><line x1="475" y1="208" x2="520" y2="213"/>
+          <line x1="475" y1="158" x2="425" y2="150"/><line x1="475" y1="183" x2="420" y2="186"/>
+        </g>
+        <ellipse cx="475" cy="192" rx="162" ry="96" fill="#FFD600" opacity="0" transform="rotate(-12,475,192)" style="animation:absorb 2.2s ease-in-out infinite"/>
+        <ellipse cx="452" cy="190" rx="29" ry="17" fill="#2E7D32" stroke="#66BB6A" stroke-width="1.5" style="animation:thyla 2s ease-in-out infinite"/>
+        <ellipse cx="492" cy="202" rx="25" ry="15" fill="#2E7D32" stroke="#66BB6A" stroke-width="1.5" style="animation:thyla 2s .7s ease-in-out infinite"/>
+        <text x="432" y="192" fill="#74c69d" font-size="9" font-family="Tajawal">كلوروبلاست</text>
+        <g style="animation:co2d 4s ease-in-out infinite"><circle cx="655" cy="230" r="18" fill="rgba(168,178,176,.18)" stroke="#a8b2b0" stroke-width="1.5"/><text x="645" y="234" fill="#a8b2b0" font-size="10" font-weight="700">CO₂</text></g>
+        <g style="animation:co2d 4s 1.6s ease-in-out infinite"><circle cx="695" cy="182" r="15" fill="rgba(168,178,176,.14)" stroke="#a8b2b0" stroke-width="1.5"/><text x="686" y="186" fill="#a8b2b0" font-size="9" font-weight="700">CO₂</text></g>
+        <path d="M338 258 Q338 238 328 248 A13 13 0 1 0 348 248 Q338 238 338 258Z" fill="#48cae4" opacity=".85" style="animation:gp 2.5s ease-in-out infinite"/>
+        <text x="355" y="258" fill="#48cae4" font-size="10" font-family="Tajawal">💧 ماء</text>
+        <circle cx="357" cy="115" r="15" fill="rgba(72,202,228,.2)" stroke="#48cae4" stroke-width="1.5" style="animation:w-split 2.8s ease-in-out infinite"/>
+        <text x="349" y="119" fill="#48cae4" font-size="10" font-weight="700">O₂↑</text>
+      </svg>
+    </div>
+
+    <div class="info on" id="inf0">
+      <div class="info-head">
+        <div class="tico" style="background:linear-gradient(135deg,#FF8F00,#FFD600)">☀️</div>
+        <div><div class="ititle" id="i0t">المرحلة الأولى: امتصاص الضوء</div><div class="isub">LIGHT ABSORPTION · CHLOROPLAST</div></div>
+      </div>
+      <div class="info-body" id="i0b">
+        كل حاجة بتبدأ بالضوء! <b>الكلوروفيل</b> — الصبغة الخضرا جوه الكلوروبلاست — بيمتص طاقة الشمس، خصوصاً الضوء الأحمر والأزرق. الأخضر بيترتد عشان كده الورقة بتبان خضرا في عينينا.<br><br>
+        <div class="step"><div class="step-num">١</div><div><b>CO₂</b> بيدخل من الثغور الهوائية (stomata) الموجودة في سطح الورقة السفلي.</div></div>
+        <div class="step"><div class="step-num">٢</div><div><b>الماء H₂O</b> بيُرفع من الجذور لفوق عبر أنابيب الزيليم ويوصل للأوراق.</div></div>
+        <div class="step"><div class="step-num">٣</div><div>الكلوروفيل يمتص الضوء ويبدأ <b>التفاعلات الضوئية</b> — النبات دلوقتي مستعد يصنع طعامه!</div></div>
+      </div>
+      <div class="eq"><span class="t ty">☀️</span> + <span class="t tb">H₂O</span> + <span class="t tc">CO₂</span> ⟶ <span class="t to">C₆H₁₂O₆</span> + <span class="t tb">O₂ ↑</span></div>
+      <div class="itags">
+        <div class="itag" style="color:#f4d03f;border-color:#f4d03f;background:rgba(244,208,63,.08)">☀️ طاقة ضوئية</div>
+        <div class="itag" style="color:#74c69d;border-color:#74c69d;background:rgba(116,198,157,.08)">🌿 كلوروفيل</div>
+        <div class="itag" style="color:#48cae4;border-color:#48cae4;background:rgba(72,202,228,.08)">💧 H₂O</div>
+        <div class="itag" style="color:#a8b2b0;border-color:#a8b2b0;background:rgba(168,178,176,.08)">💨 CO₂</div>
+        <div class="itag" style="color:#74c69d;border-color:#74c69d;background:rgba(116,198,157,.08)">Stomata ثغور</div>
+      </div>
+    </div>
+
+    <!-- ══ STAGE 1: Light Reactions ══ -->
+    <div class="astage" id="st1">
+      <svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+        <defs><filter id="gl1"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <rect width="800" height="280" fill="#071a10"/>
+        <ellipse cx="305" cy="148" rx="195" ry="122" fill="#0f2818" stroke="#2E7D32" stroke-width="2"/>
+        <text x="228" y="24" fill="#52b788" font-size="12" font-family="Tajawal">الكلوروبلاست</text>
+        <line x1="268" y1="30" x2="240" y2="48" stroke="#52b788" stroke-width="1" stroke-dasharray="3 3"/>
+        <g style="animation:thyla 2s ease-in-out infinite">
+          <rect x="126" y="98" width="52" height="12" rx="5" fill="#2E7D32" stroke="#4CAF50" stroke-width="1"/>
+          <rect x="126" y="112" width="52" height="12" rx="5" fill="#388E3C" stroke="#4CAF50" stroke-width="1"/>
+          <rect x="126" y="126" width="52" height="12" rx="5" fill="#2E7D32" stroke="#4CAF50" stroke-width="1"/>
+          <rect x="126" y="140" width="52" height="12" rx="5" fill="#388E3C" stroke="#4CAF50" stroke-width="1"/>
+          <rect x="126" y="154" width="52" height="12" rx="5" fill="#2E7D32" stroke="#4CAF50" stroke-width="1"/>
+        </g>
+        <text x="128" y="184" fill="#74c69d" font-size="9" font-family="Tajawal">ثيلاكويد (جرانم)</text>
+        <circle cx="48" cy="76" r="28" fill="#FFD600" opacity=".9" filter="url(#gl1)" style="animation:sun-p 2.5s ease-in-out infinite"/>
+        <line x1="78" y1="88" x2="124" y2="124" stroke="#FFD600" stroke-width="3" stroke-dasharray="400" stroke-dashoffset="400" style="animation:ray 2s ease-out infinite" filter="url(#gl1)"/>
+        <text x="182" y="88" fill="#48cae4" font-size="12" font-weight="700">H₂O</text>
+        <text x="182" y="103" fill="rgba(232,245,233,.4)" font-size="9" font-family="Tajawal">يتكسّر</text>
+        <text x="142" y="50" fill="#81d4fa" font-size="13" style="animation:w-split 2.5s ease-in-out infinite">O₂↑</text>
+        <text x="120" y="64" fill="#48cae4" font-size="10" style="animation:w-split 2.5s .8s ease-in-out infinite">H⁺</text>
+        <path d="M186 138 Q238 108 292 138 Q346 168 395 146" stroke="#f4d03f" stroke-width="2.5" fill="none" stroke-dasharray="6 3"/>
+        <circle r="5" fill="#f4d03f" filter="url(#gl1)"><animateMotion dur="2.2s" repeatCount="indefinite" path="M186 138 Q238 108 292 138 Q346 168 395 146"/></circle>
+        <circle r="3.5" fill="#fff" opacity=".6"><animateMotion dur="2.2s" begin=".8s" repeatCount="indefinite" path="M186 138 Q238 108 292 138 Q346 168 395 146"/></circle>
+        <circle cx="412" cy="142" r="30" fill="#FF8F00" filter="url(#gl1)" style="animation:atp-p 2s ease-in-out infinite"/>
+        <text x="399" y="146" fill="#fff" font-size="12" font-weight="900">ATP</text>
+        <rect x="446" y="100" width="70" height="27" rx="8" fill="rgba(247,127,0,.2)" stroke="#f77f00" stroke-width="1.5"/>
+        <text x="454" y="118" fill="#f77f00" font-size="11" font-weight="700">NADPH</text>
+        <line x1="446" y1="114" x2="418" y2="132" stroke="#f77f00" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <g style="animation:w-split 3s ease-in-out infinite"><circle cx="575" cy="70" r="21" fill="rgba(72,202,228,.15)" stroke="#48cae4" stroke-width="2"/><text x="566" y="74" fill="#48cae4" font-size="11" font-weight="700">O₂↑</text></g>
+        <text x="543" y="102" fill="#48cae4" font-size="10" font-family="Tajawal" opacity=".7">يُطرح في الهواء</text>
+        <text x="388" y="250" fill="rgba(82,183,136,.32)" font-size="10" font-family="Tajawal">السترومة</text>
+      </svg>
+    </div>
+
+    <div class="info" id="inf1">
+      <div class="info-head">
+        <div class="tico" style="background:linear-gradient(135deg,#0d47a1,#1976d2)">⚡</div>
+        <div><div class="ititle" id="i1t">المرحلة الثانية: التفاعلات الضوئية</div><div class="isub">LIGHT REACTIONS · THYLAKOID MEMBRANE</div></div>
+      </div>
+      <div class="info-body" id="i1b">
+        بتحصل جوه أغشية <b>الثيلاكويد</b> في الكلوروبلاست — الغشاء ده فيه بروتينات PS-I و PS-II.<br><br>
+        <div class="step"><div class="step-num">١</div><div><b>تحليل الماء (Photolysis):</b> الضوء يضرب PS-II → بيكسر H₂O → أكسجين يُطرح في الهواء + إلكترونات + H⁺.</div></div>
+        <div class="step"><div class="step-num">٢</div><div><b>سلسلة نقل الإلكترونات:</b> الإلكترونات تتحرك من PS-II لـ PS-I → بتولّد gradient بروتوني → بيشغّل إنزيم ATP Synthase.</div></div>
+        <div class="step"><div class="step-num">٣</div><div>الناتج النهائي: <b>ATP</b> (عملة الطاقة) + <b>NADPH</b> (حامل هيدروجين) — هيُستخدموا في دورة كالفن.</div></div>
+      </div>
+      <div class="eq"><span class="t tb">2H₂O</span> + <span class="t ty">ضوء</span> → <span class="t tb">O₂↑</span> + <span class="t ty">ATP</span> + <span class="t to">NADPH</span></div>
+      <div class="itags">
+        <div class="itag" style="color:#f4d03f;border-color:#f4d03f;background:rgba(244,208,63,.08)">⚡ ATP</div>
+        <div class="itag" style="color:#f77f00;border-color:#f77f00;background:rgba(247,127,0,.08)">🔋 NADPH</div>
+        <div class="itag" style="color:#48cae4;border-color:#48cae4;background:rgba(72,202,228,.08)">💨 O₂ يُطرح</div>
+        <div class="itag" style="color:#74c69d;border-color:#74c69d;background:rgba(116,198,157,.08)">🔬 PS-I & PS-II</div>
+        <div class="itag" style="color:#48cae4;border-color:#48cae4;background:rgba(72,202,228,.08)">ATP Synthase</div>
+      </div>
+    </div>
+
+    <!-- ══ STAGE 2: Calvin Cycle ══ -->
+    <div class="astage" id="st2">
+      <svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+        <defs><filter id="gl2"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <rect width="800" height="280" fill="#071a10"/>
+        <circle cx="315" cy="145" r="96" fill="none" stroke="rgba(82,183,136,.28)" stroke-width="2.5" stroke-dasharray="14 6"/>
+        <g style="transform-origin:315px 145px;animation:cyc 4.5s linear infinite"><circle cx="315" cy="49" r="8" fill="#52b788" filter="url(#gl2)"/></g>
+        <g style="transform-origin:315px 145px;animation:cyc 4.5s 1.5s linear infinite"><circle cx="315" cy="49" r="6" fill="#f4d03f" filter="url(#gl2)"/></g>
+        <g style="transform-origin:315px 145px;animation:cyc 4.5s 3s linear infinite"><circle cx="315" cy="49" r="5" fill="#48cae4" filter="url(#gl2)"/></g>
+        <circle cx="315" cy="145" r="44" fill="rgba(45,106,79,.38)" stroke="#52b788" stroke-width="1.8"/>
+        <text x="290" y="141" fill="#74c69d" font-size="11" font-weight="700">RuBisCO</text>
+        <text x="302" y="157" fill="rgba(232,245,233,.45)" font-size="9">Calvin</text>
+        <text x="298" y="40" fill="#a8b2b0" font-size="11" font-weight="700">CO₂</text>
+        <text x="382" y="102" fill="#f4d03f" font-size="11" font-weight="700">ATP</text>
+        <text x="382" y="196" fill="#f77f00" font-size="10" font-weight="700">NADPH</text>
+        <text x="230" y="250" fill="#52b788" font-size="11" font-weight="700">G3P</text>
+        <text x="195" y="102" fill="#48cae4" font-size="11" font-weight="700">RuBP</text>
+        <g style="animation:co2d 3.5s ease-in-out infinite"><circle cx="575" cy="76" r="22" fill="rgba(168,178,176,.18)" stroke="#a8b2b0" stroke-width="1.5"/><text x="563" y="80" fill="#a8b2b0" font-size="11" font-weight="700">CO₂</text></g>
+        <line x1="550" y1="86" x2="416" y2="114" stroke="#a8b2b0" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <circle cx="575" cy="140" r="22" fill="#FF8F00" opacity=".85" style="animation:atp-p 2s ease-in-out infinite"/>
+        <text x="562" y="144" fill="#fff" font-size="11" font-weight="900">ATP</text>
+        <g style="animation:gp 2.5s ease-in-out infinite"><rect x="575" y="190" width="105" height="36" rx="11" fill="rgba(247,127,0,.2)" stroke="#f77f00" stroke-width="1.5"/><text x="587" y="212" fill="#f77f00" font-size="12" font-weight="700">🍬 جلوكوز</text></g>
+        <line x1="356" y1="228" x2="570" y2="212" stroke="#f77f00" stroke-width="1.5" stroke-dasharray="5 3"/>
+      </svg>
+    </div>
+
+    <div class="info" id="inf2">
+      <div class="info-head">
+        <div class="tico" style="background:linear-gradient(135deg,#1B5E20,#388E3C)">🔄</div>
+        <div><div class="ititle" id="i2t">المرحلة الثالثة: دورة كالفن</div><div class="isub">CALVIN CYCLE · STROMA</div></div>
+      </div>
+      <div class="info-body" id="i2b">
+        بتحصل في <b>السترومة</b> (السائل اللي بيحيط الثيلاكويد جوه الكلوروبلاست) — مفيش ضوء محتاج هنا، بس محتاج ATP وNADPH من المرحلة السابقة.<br><br>
+        <div class="step"><div class="step-num">١</div><div><b>التثبيت (Carbon Fixation):</b> إنزيم RuBisCO يمسك CO₂ ويدمجه مع RuBP (مركب C5) → 3-PGA (مركب C3).</div></div>
+        <div class="step"><div class="step-num">٢</div><div><b>الاختزال (Reduction):</b> ATP + NADPH يحوّلوا 3-PGA إلى G3P — ده بناء الهيكل السكري.</div></div>
+        <div class="step"><div class="step-num">٣</div><div><b>إعادة التوليد:</b> جزء من G3P يتحوّل لـ RuBP ليكمل الدورة من أول وجديد، والجزء الباقي يتحوّل لـ <b>جلوكوز C₆H₁₂O₆</b> 🍬</div></div>
+      </div>
+      <div class="eq"><span class="t tc">6CO₂</span> + <span class="t ty">18ATP</span> + <span class="t to">12NADPH</span> → <span class="t to">C₆H₁₂O₆</span> + <span class="t tb">6H₂O</span></div>
+      <div class="itags">
+        <div class="itag" style="color:#a8b2b0;border-color:#a8b2b0;background:rgba(168,178,176,.08)">💨 CO₂ يُثبَّت</div>
+        <div class="itag" style="color:#f77f00;border-color:#f77f00;background:rgba(247,127,0,.08)">🍬 جلوكوز</div>
+        <div class="itag" style="color:#74c69d;border-color:#74c69d;background:rgba(116,198,157,.08)">🔬 RuBisCO</div>
+        <div class="itag" style="color:#48cae4;border-color:#48cae4;background:rgba(72,202,228,.08)">G3P → Glucose</div>
+        <div class="itag" style="color:#f4d03f;border-color:#f4d03f;background:rgba(244,208,63,.08)">RuBP يُعاد</div>
+      </div>
+    </div>
+
+    <!-- ══ STAGE 3: Transport ══ -->
+    <div class="astage" id="st3">
+      <svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="trunkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5D4037"/><stop offset="100%" stop-color="#3E2723"/></linearGradient>
+          <filter id="gl3"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="800" height="280" fill="#071a10"/>
+        <rect x="0" y="218" width="800" height="62" fill="#2a1a0e"/>
+        <rect x="0" y="218" width="800" height="7" fill="#5D4037"/>
+        <rect x="363" y="42" width="68" height="180" fill="url(#trunkG)" rx="7"/>
+        <circle cx="397" cy="55" r="78" fill="#1B5E20" opacity=".92"/>
+        <circle cx="343" cy="72" r="56" fill="#2E7D32" opacity=".88"/>
+        <circle cx="451" cy="67" r="60" fill="#2E7D32" opacity=".88"/>
+        <circle cx="397" cy="28" r="55" fill="#388E3C" opacity=".82"/>
+        <path d="M397 218 Q356 250 310 272" stroke="#6D4C41" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M397 218 Q397 256 390 274" stroke="#6D4C41" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M397 218 Q438 250 484 272" stroke="#6D4C41" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <rect x="408" y="52" width="13" height="170" rx="6" fill="rgba(247,127,0,.15)" stroke="#f77f00" stroke-width="1.5"/>
+        <text x="428" y="142" fill="#f77f00" font-size="9" font-family="Tajawal">فلويم</text>
+        <rect x="374" y="52" width="13" height="170" rx="6" fill="rgba(72,202,228,.15)" stroke="#48cae4" stroke-width="1.5"/>
+        <text x="340" y="142" fill="#48cae4" font-size="9" font-family="Tajawal">زيليم</text>
+        <circle r="5" fill="#f77f00" filter="url(#gl3)"><animate attributeName="cy" values="62;212;212" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite"/><animate attributeName="cx" values="415;415;415" dur="2s" repeatCount="indefinite"/></circle>
+        <circle r="4" fill="#f77f00" filter="url(#gl3)"><animate attributeName="cy" values="62;212;212" dur="2s" begin=".7s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin=".7s" repeatCount="indefinite"/><animate attributeName="cx" values="415;415;415" dur="2s" begin=".7s" repeatCount="indefinite"/></circle>
+        <circle r="5" fill="#48cae4" filter="url(#gl3)"><animate attributeName="cy" values="212;55;55" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2.2s" repeatCount="indefinite"/><animate attributeName="cx" values="381;381;381" dur="2.2s" repeatCount="indefinite"/></circle>
+        <circle r="4" fill="#48cae4" filter="url(#gl3)"><animate attributeName="cy" values="212;55;55" dur="2.2s" begin=".7s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2.2s" begin=".7s" repeatCount="indefinite"/><animate attributeName="cx" values="381;381;381" dur="2.2s" begin=".7s" repeatCount="indefinite"/></circle>
+        <text x="30" y="90" fill="#f77f00" font-size="12" font-family="Tajawal" font-weight="700">🍬 جلوكوز</text>
+        <text x="30" y="108" fill="rgba(247,127,0,.6)" font-size="10" font-family="Tajawal">ينزل للجذور والثمار</text>
+        <text x="30" y="165" fill="#48cae4" font-size="12" font-family="Tajawal" font-weight="700">💧 ماء + معادن</text>
+        <text x="30" y="183" fill="rgba(72,202,228,.6)" font-size="10" font-family="Tajawal">يصعد من التربة</text>
+        <text x="510" y="244" fill="rgba(161,136,127,.52)" font-size="10" font-family="Tajawal">نيترات · فوسفات · ماء</text>
+        <text x="476" y="66" fill="#74c69d" font-size="10" font-family="Tajawal">الأوراق: مصنع السكر</text>
+      </svg>
+    </div>
+
+    <div class="info" id="inf3">
+      <div class="info-head">
+        <div class="tico" style="background:linear-gradient(135deg,#E65100,#F4511E)">🚚</div>
+        <div><div class="ititle" id="i3t">المرحلة الرابعة: نقل السكر والمواد</div><div class="isub">PHLOEM & XYLEM TRANSPORT</div></div>
+      </div>
+      <div class="info-body" id="i3b">
+        النبات عنده <b>نظام نقل مزدوج</b> بيشتغل على طول — ليل ونهار:<br><br>
+        <div class="step"><div class="step-num">١</div><div><b>الفلويم (Phloem):</b> أنابيب حية بتنقل السكريات والأحماض الأمينية من الأوراق (مصدر) للجذور والثمار والبذور (بالوع). بيشتغل بـ Pressure Flow — الضغط العالي في الأوراق يدفع المحلول للأسفل.</div></div>
+        <div class="step"><div class="step-num">٢</div><div><b>الزيليم (Xylem):</b> أنابيب ميتة مُقوّاة بيرفعوا الماء والمعادن (نيترات، فوسفات) من التربة للأوراق. بيشتغل بـ Transpiration Pull — التبخر من الأوراق بيسحب الماء للأعلى.</div></div>
+        <div class="step"><div class="step-num">٣</div><div>الجذور تمتص الماء والمعادن من التربة بالضغط الأزموزي وتوصّلها للزيليم.</div></div>
+      </div>
+      <div class="eq" style="line-height:2.6">🌿 أوراق <span class="t to">── فلويم (سكر) ──▶</span> جذور / ثمار<br>🌱 تربة <span class="t tb">── زيليم (ماء + معادن) ──▶</span> أوراق</div>
+      <div class="itags">
+        <div class="itag" style="color:#f77f00;border-color:#f77f00;background:rgba(247,127,0,.08)">🔽 فلويم — Pressure Flow</div>
+        <div class="itag" style="color:#48cae4;border-color:#48cae4;background:rgba(72,202,228,.08)">🔼 زيليم — Transpiration Pull</div>
+        <div class="itag" style="color:#74c69d;border-color:#74c69d;background:rgba(116,198,157,.08)">🌿 نيترات + فوسفات</div>
+      </div>
+    </div>
+
+    <!-- ══ STAGE 4: Respiration ══ -->
+    <div class="astage" id="st4">
+      <svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="miG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FF7043"/><stop offset="100%" stop-color="#BF360C"/></radialGradient>
+          <filter id="gl4"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <marker id="ao" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto"><path d="M0,0 L0,5 L7,2.5 z" fill="#f77f00"/></marker>
+          <marker id="ab" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto"><path d="M0,0 L0,5 L7,2.5 z" fill="#48cae4"/></marker>
+        </defs>
+        <rect width="800" height="280" fill="#071a10"/>
+        <rect x="58" y="26" width="684" height="228" rx="28" fill="rgba(45,106,79,.06)" stroke="#2E7D32" stroke-width="2" stroke-dasharray="8 4"/>
+        <text x="86" y="22" fill="rgba(82,183,136,.4)" font-size="11" font-family="Tajawal">الخلية النباتية</text>
+        <ellipse cx="370" cy="150" rx="112" ry="68" fill="url(#miG)" style="animation:mito-b 3s ease-in-out infinite" filter="url(#gl4)"/>
+        <path d="M272 150 Q292 133 312 150 Q332 167 352 150 Q372 133 392 150 Q412 167 432 150 Q452 133 470 150" stroke="#FF7043" stroke-width="2" fill="none" opacity=".6"/>
+        <text x="326" y="146" fill="#fff" font-size="12" font-weight="700">ميتوكوندريا</text>
+        <text x="337" y="162" fill="rgba(255,255,255,.55)" font-size="9">Krebs + ETC</text>
+        <circle cx="370" cy="150" r="23" fill="rgba(0,0,0,.28)" stroke="rgba(255,255,255,.18)" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="357" y="147" fill="rgba(255,255,255,.65)" font-size="7.5">Krebs</text><text x="364" y="158" fill="rgba(255,255,255,.65)" font-size="7.5">Cycle</text>
+        <rect x="64" y="134" width="92" height="34" rx="9" fill="rgba(247,127,0,.2)" stroke="#f77f00" stroke-width="1.5"/><text x="73" y="155" fill="#f77f00" font-size="11" font-weight="700">C₆H₁₂O₆</text>
+        <path d="M156 151 L256 151" stroke="#f77f00" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#ao)"/>
+        <circle cx="370" cy="46" r="20" fill="rgba(72,202,228,.2)" stroke="#48cae4" stroke-width="1.5"/><text x="362" y="50" fill="#48cae4" font-size="11" font-weight="700">O₂</text>
+        <line x1="370" y1="66" x2="370" y2="81" stroke="#48cae4" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ab)"/>
+        <circle cx="562" cy="96" r="27" fill="#FF8F00" style="animation:atp-p 1.8s ease-in-out infinite" filter="url(#gl4)"/><text x="549" y="100" fill="#fff" font-size="12" font-weight="900">ATP</text>
+        <line x1="482" y1="116" x2="532" y2="105" stroke="#FF8F00" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="595" cy="168" r="22" fill="#FF8F00" style="animation:atp-p 1.8s .6s ease-in-out infinite" filter="url(#gl4)"/><text x="583" y="172" fill="#fff" font-size="11" font-weight="900">ATP</text>
+        <line x1="482" y1="158" x2="570" y2="162" stroke="#FF8F00" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="562" cy="226" r="18" fill="#FF8F00" style="animation:atp-p 1.8s 1.2s ease-in-out infinite" filter="url(#gl4)"/><text x="550" y="230" fill="#fff" font-size="10" font-weight="900">ATP</text>
+        <text x="516" y="73" fill="#f4d03f" font-size="11" font-family="Tajawal">38 ATP !</text>
+        <circle cx="172" cy="224" r="17" fill="rgba(168,178,176,.2)" stroke="#a8b2b0" stroke-width="1.5"/><text x="161" y="228" fill="#a8b2b0" font-size="10" font-weight="700">CO₂</text>
+        <path d="M280 204 L200 222" stroke="#a8b2b0" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="125" cy="185" r="15" fill="rgba(72,202,228,.15)" stroke="#48cae4" stroke-width="1.5"/><text x="115" y="189" fill="#48cae4" font-size="10" font-weight="700">H₂O</text>
+        <path d="M250 170 L143 185" stroke="#48cae4" stroke-width="1.5" stroke-dasharray="4 3"/>
+      </svg>
+    </div>
+
+    <div class="info" id="inf4">
+      <div class="info-head">
+        <div class="tico" style="background:linear-gradient(135deg,#BF360C,#E64A19)">🔥</div>
+        <div><div class="ititle" id="i4t">المرحلة الخامسة: التنفس الخلوي</div><div class="isub">CELLULAR RESPIRATION · MITOCHONDRIA</div></div>
+      </div>
+      <div class="info-body" id="i4b">
+        الجلوكوز المصنوع بيتحرق في <b>الميتوكوندريا</b> مع الأكسجين — ودي عكس التمثيل الضوئي بالظبط! النتيجة: <b>38 جزيء ATP</b> لكل جلوكوز واحد.<br><br>
+        <div class="step"><div class="step-num">١</div><div><b>تحلل السكر (Glycolysis):</b> في السيتوبلازم — جلوكوز C₆ يتقسم لـ 2 pyruvate + 2 ATP + 2 NADH. مش محتاج أكسجين.</div></div>
+        <div class="step"><div class="step-num">٢</div><div><b>دورة كريبس (Krebs Cycle):</b> في الميتوكوندريا — pyruvate يتفكّك → CO₂ + NADH + FADH₂ + 2 ATP.</div></div>
+        <div class="step"><div class="step-num">٣</div><div><b>سلسلة نقل الإلكترونات (ETC):</b> NADH + FADH₂ + O₂ → <b>34 ATP</b> + H₂O — ده الجزء الأكبر!</div></div>
+      </div>
+      <div class="eq"><span class="t to">C₆H₁₂O₆</span> + <span class="t tb">6O₂</span> → <span class="t ty">38 ATP</span> + <span class="t tc">6CO₂</span> + <span class="t tb">6H₂O</span></div>
+      <div class="full-eq">
+        <div style="color:rgba(232,245,233,.4);font-size:.8em;margin-bottom:8px">المعادلة الكاملة للتمثيل الغذائي</div>
+        <span class="t tb">6H₂O</span> + <span class="t tc">6CO₂</span> + <span class="t ty">☀️ طاقة</span><br>
+        <span style="color:rgba(232,245,233,.28);font-size:.82em">━━━━━━ [كلوروفيل] ━━━━━━▶</span><br>
+        <span class="t to" style="font-size:1.15em">C₆H₁₂O₆</span> + <span class="t tb" style="font-size:1.15em">6O₂↑</span>
+      </div>
+      <div class="itags">
+        <div class="itag" style="color:#f4d03f;border-color:#f4d03f;background:rgba(244,208,63,.08)">⚡ 38 ATP إجمالي</div>
+        <div class="itag" style="color:#e63946;border-color:#e63946;background:rgba(230,57,70,.08)">🔥 ميتوكوندريا</div>
+        <div class="itag" style="color:#74c69d;border-color:#74c69d;background:rgba(116,198,157,.08)">Glycolysis: 2 ATP</div>
+        <div class="itag" style="color:#f77f00;border-color:#f77f00;background:rgba(247,127,0,.08)">Krebs: 2 ATP</div>
+        <div class="itag" style="color:#f4d03f;border-color:#f4d03f;background:rgba(244,208,63,.08)">ETC: 34 ATP</div>
+        <div class="itag" style="color:#a8b2b0;border-color:#a8b2b0;background:rgba(168,178,176,.08)">💨 CO₂ + H₂O ناتج</div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <div class="nav">
+      <button class="btn btn-p" id="btnP" onclick="prevStage()" disabled>◀ <span id="prev-txt">السابق</span></button>
+      <button class="btn btn-n" id="btnN" onclick="nextStage()"><span id="next-txt">التالي</span> ▶</button>
+    </div>
+  </div><!-- end card -->
+
+  <!-- DONE -->
+  <div class="done-banner" id="done-banner">
+    <h3 id="done-h">🎉 أتقنت التمثيل الغذائي كله!</h3>
+    <p id="done-p">شاهد الفيديو الشامل أدناه لمراجعة العملية كاملة</p>
+  </div>
+
+  <!-- VIDEO SECTION -->
+  <div class="vid-section">
+    <div class="vid-hd">
+      <h2 id="vid-title">🎬 الشرح الكامل بالفيديو</h2>
+      <p id="vid-sub">شرح العملية كاملة من البداية للنهاية</p>
+    </div>
+    <div class="vid-wrap" id="vid-wrap">
+      <video id="main-vid" preload="metadata">
+        <source src="video.mp4" type="video/mp4">
+      </video>
+      <div class="vid-ph" id="vid-ph">
+        <div class="icon">🎬</div>
+        <p>ضع الفيديو باسم<br><code>photosynthesis-video.mp4</code><br>في نفس مجلد الملف</p>
+      </div>
+    </div>
+    <!-- Custom controls -->
+    <div class="vid-controls hidden" id="vid-ctrl">
+      <button class="vc-btn" id="vc-play" onclick="vcPlay()">▶</button>
+      <div class="vc-time" id="vc-time">0:00 / 0:00</div>
+      <div class="vc-progress" id="vc-prog" onclick="vcSeek(event)">
+        <div class="vc-played" id="vc-played"></div>
+      </div>
+      <button class="vc-btn" id="vc-mute" onclick="vcMute()">🔊</button>
+      <input type="range" class="vc-vol" id="vc-vol" min="0" max="1" step="0.05" value="1" oninput="vcVolume(this.value)" style="accent-color:var(--green)">
+      <button class="vc-btn" onclick="openFSvid()" title="ملء الشاشة">⛶</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">By : <span>Youssef Ibrahim</span></div>
+
+</div><!-- end page -->
+
+<script>
+// ── PARTICLES ──
+;(function(){
+  const c=document.getElementById('pts');
+  const cols=['#52b788','#74c69d','#48cae4','#f4d03f','#a8d5ba'];
+  for(let i=0;i<32;i++){const el=document.createElement('div');el.className='pt';const s=Math.random()*6+2;el.style.cssText=`width:${s}px;height:${s}px;background:${cols[i%5]};left:${Math.random()*100}%;animation-duration:${9+Math.random()*13}s;animation-delay:${Math.random()*10}s;`;c.appendChild(el);}
+})();
+
+// ── STAGE LOGIC ──
+let cur=0;
+const N=5;
+function goStage(n){
+  document.getElementById('st'+cur).classList.remove('on');
+  document.getElementById('inf'+cur).classList.remove('on');
+  document.getElementById('sb'+cur).classList.remove('on');
+  document.getElementById('id'+cur).classList.remove('on');
+  cur=n;
+  document.getElementById('st'+n).classList.add('on');
+  document.getElementById('inf'+n).classList.add('on');
+  document.getElementById('sb'+n).classList.add('on');
+  document.getElementById('id'+n).classList.add('on');
+  document.getElementById('btnP').disabled=n===0;
+  const btnN=document.getElementById('btnN');
+  const nextTxt=document.getElementById('next-txt');
+  if(n===N-1){
+    nextTxt.textContent=isEN?'Done ✅':'انتهى ✅';
+    btnN.onclick=()=>{document.getElementById('done-banner').style.display='block';document.getElementById('vid-wrap').scrollIntoView({behavior:'smooth'});};
+    document.getElementById('done-banner').style.display='block';
+  } else {
+    nextTxt.textContent=isEN?'Next':'التالي';
+    btnN.onclick=nextStage;
+  }
+  document.querySelector('.card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function nextStage(){if(cur<N-1)goStage(cur+1);}
+function prevStage(){if(cur>0)goStage(cur-1);}
+
+// keyboard
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')nextStage();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')prevStage();
+  if(e.key==='Escape')closeFS();
+});
+
+// ── LANGUAGE TOGGLE ──
+let isEN=false;
+const T={
+  badge:['🌿 علم الأحياء · التمثيل الضوئي','🌿 Biology · Photosynthesis'],
+  heroTitle:['التمثيل الغذائي للنبات','Plant Photosynthesis'],
+  heroSub:['خمس مراحل كاملة — أنيميشن حي + شرح تفصيلي لكل خطوة','5 complete stages — live animation + detailed explanation'],
+  imgLbl:['المخطط العلمي الكامل','Full Scientific Diagram'],
+  zoomHint:['🔍 اضغط للتكبير','🔍 Click to enlarge'],
+  topbar:['🌿 علم الأحياء','🌿 Biology'],
+  sn:['امتصاص الضوء','التفاعلات الضوئية','دورة كالفن','نقل السكر','التنفس الخلوي',
+      'Light Absorption','Light Reactions','Calvin Cycle','Sugar Transport','Cellular Respiration'],
+  prev:['السابق','Back'],
+  next:['التالي','Next'],
+  doneH:['🎉 أتقنت التمثيل الغذائي كله!','🎉 You mastered Photosynthesis!'],
+  doneP:['شاهد الفيديو الشامل أدناه لمراجعة العملية كاملة','Watch the full video below to review the entire process'],
+  vidTitle:['🎬 الشرح الكامل بالفيديو','🎬 Full Video Explanation'],
+  vidSub:['شرح العملية كاملة من البداية للنهاية','Full explanation of the process from start to finish'],
+  i0t:['المرحلة الأولى: امتصاص الضوء','Stage 1: Light Absorption'],
+  i0b:[`كل حاجة بتبدأ بالضوء! <b>الكلوروفيل</b> — الصبغة الخضرا جوه الكلوروبلاست — بيمتص طاقة الشمس، خصوصاً الضوء الأحمر والأزرق.<br><br>
+    <div class="step"><div class="step-num">١</div><div><b>CO₂</b> بيدخل من الثغور الهوائية (stomata) الموجودة في سطح الورقة السفلي.</div></div>
+    <div class="step"><div class="step-num">٢</div><div><b>الماء H₂O</b> بيُرفع من الجذور لفوق عبر أنابيب الزيليم ويوصل للأوراق.</div></div>
+    <div class="step"><div class="step-num">٣</div><div>الكلوروفيل يمتص الضوء ويبدأ <b>التفاعلات الضوئية</b>.</div></div>`,
+    `Everything starts with light! <b>Chlorophyll</b> — the green pigment inside chloroplasts — absorbs sunlight, mainly red and blue wavelengths.<br><br>
+    <div class="step"><div class="step-num">1</div><div><b>CO₂</b> enters through stomata on the leaf's lower surface.</div></div>
+    <div class="step"><div class="step-num">2</div><div><b>Water H₂O</b> is pulled up from roots via xylem vessels.</div></div>
+    <div class="step"><div class="step-num">3</div><div>Chlorophyll absorbs light and triggers the <b>light reactions</b>.</div></div>`],
+  i1t:['المرحلة الثانية: التفاعلات الضوئية','Stage 2: Light Reactions'],
+  i1b:[`بتحصل جوه أغشية <b>الثيلاكويد</b> في الكلوروبلاست.<br><br>
+    <div class="step"><div class="step-num">١</div><div><b>Photolysis:</b> الضوء يضرب PS-II → بيكسر H₂O → O₂ يُطرح + إلكترونات + H⁺.</div></div>
+    <div class="step"><div class="step-num">٢</div><div><b>سلسلة نقل الإلكترونات:</b> إلكترونات تتحرك → تولّد ATP وNADPH.</div></div>
+    <div class="step"><div class="step-num">٣</div><div>الناتج: <b>ATP + NADPH</b> — سيُستخدمان في دورة كالفن.</div></div>`,
+    `Occur inside <b>thylakoid membranes</b> in the chloroplast.<br><br>
+    <div class="step"><div class="step-num">1</div><div><b>Photolysis:</b> Light hits PS-II → splits H₂O → O₂ released + electrons + H⁺.</div></div>
+    <div class="step"><div class="step-num">2</div><div><b>Electron Transport Chain:</b> electrons flow → generate ATP & NADPH.</div></div>
+    <div class="step"><div class="step-num">3</div><div>Products: <b>ATP + NADPH</b> — used in Calvin cycle.</div></div>`],
+  i2t:['المرحلة الثالثة: دورة كالفن','Stage 3: Calvin Cycle'],
+  i2b:[`بتحصل في <b>السترومة</b> — مفيش ضوء محتاج هنا.<br><br>
+    <div class="step"><div class="step-num">١</div><div><b>Carbon Fixation:</b> RuBisCO يمسك CO₂ + RuBP → 3-PGA.</div></div>
+    <div class="step"><div class="step-num">٢</div><div><b>Reduction:</b> ATP + NADPH يحوّلوا 3-PGA إلى G3P.</div></div>
+    <div class="step"><div class="step-num">٣</div><div><b>Regeneration:</b> G3P → RuBP + <b>جلوكوز C₆H₁₂O₆</b> 🍬</div></div>`,
+    `Occurs in the <b>stroma</b> — no direct light needed.<br><br>
+    <div class="step"><div class="step-num">1</div><div><b>Carbon Fixation:</b> RuBisCO binds CO₂ + RuBP → 3-PGA.</div></div>
+    <div class="step"><div class="step-num">2</div><div><b>Reduction:</b> ATP + NADPH convert 3-PGA → G3P.</div></div>
+    <div class="step"><div class="step-num">3</div><div><b>Regeneration:</b> G3P → RuBP + <b>Glucose C₆H₁₂O₆</b> 🍬</div></div>`],
+  i3t:['المرحلة الرابعة: نقل السكر والمواد','Stage 4: Sugar & Material Transport'],
+  i3b:[`النبات عنده <b>نظام نقل مزدوج</b>:<br><br>
+    <div class="step"><div class="step-num">١</div><div><b>الفلويم:</b> ينقل السكريات من الأوراق للجذور والثمار — Pressure Flow.</div></div>
+    <div class="step"><div class="step-num">٢</div><div><b>الزيليم:</b> يرفع الماء والمعادن من التربة للأوراق — Transpiration Pull.</div></div>
+    <div class="step"><div class="step-num">٣</div><div>الجذور تمتص الماء والمعادن بالضغط الأزموزي.</div></div>`,
+    `Plants have a <b>dual transport system</b>:<br><br>
+    <div class="step"><div class="step-num">1</div><div><b>Phloem:</b> transports sugars from leaves to roots/fruits — Pressure Flow.</div></div>
+    <div class="step"><div class="step-num">2</div><div><b>Xylem:</b> pulls water & minerals from soil to leaves — Transpiration Pull.</div></div>
+    <div class="step"><div class="step-num">3</div><div>Roots absorb water & minerals via osmotic pressure.</div></div>`],
+  i4t:['المرحلة الخامسة: التنفس الخلوي','Stage 5: Cellular Respiration'],
+  i4b:[`الجلوكوز بيتحرق في <b>الميتوكوندريا</b> مع الأكسجين → <b>38 ATP</b>.<br><br>
+    <div class="step"><div class="step-num">١</div><div><b>Glycolysis:</b> جلوكوز → 2 pyruvate + 2 ATP (في السيتوبلازم).</div></div>
+    <div class="step"><div class="step-num">٢</div><div><b>Krebs Cycle:</b> pyruvate → CO₂ + NADH + 2 ATP.</div></div>
+    <div class="step"><div class="step-num">٣</div><div><b>ETC:</b> NADH + O₂ → <b>34 ATP</b> + H₂O — الأكبر!</div></div>`,
+    `Glucose is burned in <b>mitochondria</b> with oxygen → <b>38 ATP</b>.<br><br>
+    <div class="step"><div class="step-num">1</div><div><b>Glycolysis:</b> Glucose → 2 pyruvate + 2 ATP (cytoplasm).</div></div>
+    <div class="step"><div class="step-num">2</div><div><b>Krebs Cycle:</b> pyruvate → CO₂ + NADH + 2 ATP.</div></div>
+    <div class="step"><div class="step-num">3</div><div><b>ETC:</b> NADH + O₂ → <b>34 ATP</b> + H₂O — the biggest yield!</div></div>`],
+  langBtn:['🌐 English','🌐 عربي'],
+  vidPh:['<div class="icon">🎬</div><p>ضع الفيديو باسم<br><code>photosynthesis-video.mp4</code><br>في نفس مجلد الملف</p>',
+          '<div class="icon">🎬</div><p>Place video named<br><code>photosynthesis-video.mp4</code><br>in the same folder</p>'],
+  noImg:['<span>🖼️</span><p>ضع الصورة باسم<br><code style="color:var(--gl);background:rgba(82,183,136,.1);padding:2px 8px;border-radius:4px">photosynthesis-img.png</code><br>في نفس مجلد الملف</p>',
+         '<span>🖼️</span><p>Place image named<br><code style="color:var(--gl);background:rgba(82,183,136,.1);padding:2px 8px;border-radius:4px">photosynthesis-img.png</code><br>in the same folder</p>']
+};
+
+function toggleLang(){
+  isEN=!isEN;
+  const r=document.getElementById('html-root');
+  r.setAttribute('lang',isEN?'en':'ar');
+  r.setAttribute('dir',isEN?'ltr':'rtl');
+  // update texts
+  document.getElementById('badge-txt').textContent=T.badge[+isEN];
+  document.getElementById('hero-title').textContent=T.heroTitle[+isEN];
+  document.getElementById('hero-sub').textContent=T.heroSub[+isEN];
+  document.getElementById('img-lbl-txt').textContent=T.imgLbl[+isEN];
+  document.getElementById('zoom-hint').textContent=T.zoomHint[+isEN];
+  document.getElementById('topbar-txt').textContent=T.topbar[+isEN];
+  document.getElementById('lang-btn').textContent=T.langBtn[+isEN];
+  document.getElementById('done-h').textContent=T.doneH[+isEN];
+  document.getElementById('done-p').textContent=T.doneP[+isEN];
+  document.getElementById('vid-title').textContent=T.vidTitle[+isEN];
+  document.getElementById('vid-sub').textContent=T.vidSub[+isEN];
+  document.getElementById('prev-txt').textContent=T.prev[+isEN];
+  // stage nav labels
+  for(let i=0;i<5;i++){
+    document.querySelectorAll('.sn-txt')[i].textContent=T.sn[isEN?i+5:i];
+  }
+  // info content
+  ['0','1','2','3','4'].forEach(i=>{
+    document.getElementById('i'+i+'t').textContent=T['i'+i+'t'][+isEN];
+    document.getElementById('i'+i+'b').innerHTML=T['i'+i+'b'][+isEN];
+  });
+  // next btn
+  const nt=document.getElementById('next-txt');
+  nt.textContent=cur===N-1?(isEN?'Done ✅':'انتهى ✅'):(isEN?'Next':'التالي');
+  // vid placeholder if visible
+  if(document.getElementById('vid-ph').style.display!=='none'){
+    document.getElementById('vid-ph').innerHTML=T.vidPh[+isEN];
+  }
+  if(document.getElementById('noimg').style.display!=='none'){
+    document.getElementById('noimg').innerHTML=T.noImg[+isEN];
+  }
+}
+
+// ── FULLSCREEN ──
+function openFSimg(){
+  const src=document.getElementById('main-img').src;
+  if(!src||document.getElementById('main-img').style.display==='none')return;
+  document.getElementById('fs-img').src=src;
+  document.getElementById('fs-img').style.display='block';
+  document.getElementById('fs-vid').style.display='none';
+  document.getElementById('fs-overlay').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function openFSvid(){
+  const v=document.getElementById('main-vid');
+  const fv=document.getElementById('fs-vid');
+  fv.src='photosynthesis-video.mp4';
+  fv.currentTime=v.currentTime;
+  document.getElementById('fs-img').style.display='none';
+  fv.style.display='block';
+  document.getElementById('fs-overlay').classList.add('on');
+  document.body.style.overflow='hidden';
+  fv.play();
+}
+function closeFS(){
+  document.getElementById('fs-overlay').classList.remove('on');
+  document.body.style.overflow='';
+  document.getElementById('fs-vid').pause();
+}
+
+// ── VIDEO CONTROLS ──
+const vid=document.getElementById('main-vid');
+const ctrl=document.getElementById('vid-ctrl');
+const ph=document.getElementById('vid-ph');
+
+vid.addEventListener('canplay',()=>{
+  vid.style.display='block';
+  ph.style.display='none';
+  ctrl.classList.remove('hidden');
+});
+vid.addEventListener('timeupdate',()=>{
+  if(!vid.duration)return;
+  const pct=(vid.currentTime/vid.duration)*100;
+  document.getElementById('vc-played').style.width=pct+'%';
+  document.getElementById('vc-time').textContent=fmtT(vid.currentTime)+' / '+fmtT(vid.duration);
+});
+vid.addEventListener('play',()=>{document.getElementById('vc-play').textContent='⏸';});
+vid.addEventListener('pause',()=>{document.getElementById('vc-play').textContent='▶';});
+vid.addEventListener('ended',()=>{document.getElementById('vc-play').textContent='▶';});
+vid.load();
+
+function vcPlay(){vid.paused?vid.play():vid.pause();}
+function vcMute(){vid.muted=!vid.muted;document.getElementById('vc-mute').textContent=vid.muted?'🔇':'🔊';}
+function vcVolume(v){vid.volume=parseFloat(v);vid.muted=v==0;document.getElementById('vc-mute').textContent=v==0?'🔇':'🔊';}
+function vcSeek(e){
+  const r=document.getElementById('vc-prog').getBoundingClientRect();
+  const pct=(e.clientX-r.left)/r.width;
+  if(vid.duration)vid.currentTime=pct*vid.duration;
+}
+function fmtT(s){const m=Math.floor(s/60);return m+':'+(Math.floor(s%60)+'').padStart(2,'0');}
+
+// overlay close on bg click
+document.getElementById('fs-overlay').addEventListener('click',function(e){if(e.target===this)closeFS();});
+</script>
+</body>
+</html>
